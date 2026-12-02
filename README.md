@@ -1,39 +1,37 @@
 # Early-Stage Diabetes Risk: Logistic Regression Analysis
 
-Logistic regression analysis of the UCI *Early Stage Diabetes Risk Prediction* dataset
-(520 patients, 16 predictors, binary response `class`: 1 = positive, 0 = negative; mean 0.615, fairly balanced).
-Dataset: https://archive.ics.uci.edu/dataset/529/early+stage+diabetes+risk+prediction+dataset
+This project investigates the use of logistic regression for early-stage diabetes risk prediction using the UCI [Early Stage Diabetes Risk Prediction dataset](https://archive.ics.uci.edu/dataset/529/early+stage+diabetes+risk+prediction+dataset), consisting of 520 observations and 16 predictors.
+
+The analysis focuses on model specification, variable selection, statistical inference, diagnostic procedures and model robustness.
 
 ## Contents
 
 | File | Description |
 |------|-------------|
-| `Logistic_regression_report_EN.pdf` | 6-page report with results, tables and figures |
-| `diabetes_analysis_en.R` | R script that produces all the analyses in the report (comments and labels in English) |
+| `Logistic_regression_report.pdf` | Report presenting the methodology, results, tables and figures. |
+| `diabetes_analysis.R` | R script containing the analyses and procedures used to produce the report. |
 
-## Report structure and matching script sections
+## Analysis overview
 
-| Report page | Script section | Content |
-|-------------|----------------|---------|
-| 1 | data loading, correlation | Variable description, class balance, correlation matrix, contingency tables for Polyuria / Polydipsia, Age boxplot |
-| 2 | interactions, backward selection, Age dichotomization | Age x covariate plots, BIC backward selection, comparison of continuous / 3-quantile / binary Age, model summary |
-| 3 | grouped diagnostics, overdispersion, rich vs poor | Grouped-data model, dispersion (1.406), HC3 robust standard errors, LRT and BIC, confusion matrices, accuracy and MCC on training data |
-| 4 | leverage and separation | DIFCHISQ and Cook's distance, quasi-separation (Polyuria = 0 and Polydipsia = 0), coefficient variation after removing influential points |
-| 5 | bootstrap, optimal threshold | Bootstrap (R = 1999) of the rich and poor models, MCC-based and cost-based threshold optimization |
-| 6 | (report only) | Poor-model summary, coefficient interpretation, comment on robustness |
+The analysis covers the following topics:
 
-## Models
+- **Exploratory analysis:** Variable distributions, class balance, correlations and associations between predictors.
+- **Model selection:** Stepwise variable selection based on the Bayesian Information Criterion (BIC), interaction effects and alternative representations of age.
+- **Model assessment:** Goodness-of-fit, overdispersion, robust standard errors and predictive performance.
+- **Model diagnostics:** Influence analysis, leverage and potential separation issues.
+- **Robustness analysis:** Bootstrap procedures, coefficient stability and classification threshold optimization.
 
-- **Selected by BIC backward selection** :
-  `class ~ Age * Itching + Gender + Polyuria + Polydipsia + Polyphagia + Genital.thrush + Irritability`
-- **Age** is dichotomized as `Age_binary` (`Under_50` / `Over_50`), the specification with the best BIC and accuracy.
-- **Rich model**: the formula above with `Age_binary`.
-- **Poor model**: the rich model without `Polyphagia` and `Genital.thrush`.
+## Model comparison
 
-## Main findings
+Two logistic regression specifications are considered:
 
-- Rich model: accuracy 0.9461, MCC 0.886 on training data; poor model: 0.9346 and 0.861. BIC is practically identical (230.98 vs 230.90).
-- Overdispersion (1.406) makes model-based standard errors optimistic. With HC3 robust standard errors, `Polyphagia` and `Genital.thrush` are no longer significant in the rich model.
-- Bootstrap: the poor model has narrower intervals and low kurtosis; the rich model has heavy-tailed distributions (sign of instability).
-- Influential observations all come from the subgroup with Polyuria = 0 and Polydipsia = 0. Removing the 9 with DIFCHISQ > 4 makes the model fail to converge (quasi-separation).
-- The poor model is the more robust one, but all results are on training data: cross-validation or a test on unseen data is still needed.
+- **Rich model:** Includes the covariates and interaction effects selected through the stepwise BIC procedure.
+- **Poor model:** A more parsimonious specification obtained through a subsequent covariate selection process.
+
+Although the rich model achieves better training-set predictive performance, particularly in terms of AUC and MCC, its bootstrap coefficient distributions reveal greater instability.
+
+The poor model is obtained by excluding covariates whose statistical evidence becomes weaker when coefficient standard errors are estimated using a robust variance-covariance matrix. This results in a more parsimonious specification with improved coefficient stability.
+
+## Notes
+
+The analysis highlights the distinction between predictive performance and statistical robustness. All predictive performance results are currently based on the training dataset; cross-validation or evaluation on an independent test set would be required to assess generalization to unseen observations.
