@@ -9,7 +9,7 @@ The analysis focuses on model specification, variable selection, statistical inf
 | File | Description |
 |------|-------------|
 | `Logistic_regression_report.pdf` | Report presenting the methodology, results, tables and figures. |
-| `diabetes_analysis.R` | R script containing the analyses and procedures used to produce the report. |
+| `logistic_Regression.R` | R script containing the analyses and procedures used to produce the report. |
 
 ## Analysis overview
 
